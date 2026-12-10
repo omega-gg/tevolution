@@ -43,6 +43,7 @@
 #include <WWindow>
 #include <WCache>
 #include <WLoaderVbml>
+#include <WLoaderWeb>
 #include <WLoaderTorrent>
 #include <WHookTorrent>
 #include <WTabsTrack>
@@ -323,6 +324,13 @@ ControllerCore::ControllerCore() : WController()
     // LoaderVbml
 
     wControllerPlaylist->registerLoader(WBackendNetQuery::TypeVbml, new WLoaderVbml(this));
+
+#ifndef SK_NO_LOADERWEB
+    //---------------------------------------------------------------------------------------------
+    // LoaderWeb
+
+    wControllerPlaylist->registerLoader(WBackendNetQuery::TypeWeb, new WLoaderWeb(this));
+#endif
 
 #ifndef SK_NO_TORRENT
     //---------------------------------------------------------------------------------------------
