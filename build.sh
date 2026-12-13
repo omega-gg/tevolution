@@ -44,7 +44,7 @@ WindowsKit_version="10"
 JDK_version="17.0.2"
 
 SDK_version="36"
-SDK_version_minimum="24"
+SDK_version_minimum="28"
 
 #--------------------------------------------------------------------------------------------------
 # environment

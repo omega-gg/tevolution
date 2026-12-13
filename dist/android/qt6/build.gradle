@@ -87,7 +87,7 @@ android {
         // SDK_version
         targetSdkVersion 36
         // SDK_version_minimum
-        minSdkVersion 24
+        minSdkVersion 28
 
         ndk.abiFilters = qtTargetAbiList.split(",")
     }
