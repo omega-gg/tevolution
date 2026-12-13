@@ -1,6 +1,7 @@
 <?xml version="1.0"?>
 
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+          xmlns:tools="http://schemas.android.com/tools"
           package="gg.omega.tevolution.pro"
           android:versionName=""
           android:versionCode=""
@@ -10,6 +11,8 @@
     <!-- NOTE: This is useful to keep the application alive for Chromecast playback. -->
     <!-- FIXME: We need to declare a service for this to have any effect. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <!-- NOTE: Qt WebView adds it and we don't use the location. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove"/>
 
     <!-- %%INSERT_FEATURES -->
 
