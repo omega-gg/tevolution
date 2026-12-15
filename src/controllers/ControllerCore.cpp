@@ -380,7 +380,8 @@ ControllerCore::ControllerCore() : WController()
 
     QString path = _path + "/backend";
 
-    if (QFile::exists(path) == false)
+    // NOTE: The '--index' url does not use the local backends.
+    if (_urlIndex.isEmpty() && QFile::exists(path) == false)
     {
         WControllerFileReply * reply = copyBackends(path);
 
