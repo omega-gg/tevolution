@@ -147,6 +147,8 @@ private: // Variables
     QString _argument;
 #endif
 
+    QString _urlIndex;
+
     DataLocal    _local;
     DataOnline * _online;
 

@@ -259,7 +259,14 @@ ControllerCore::ControllerCore() : WController()
         {
             string = string.remove(0, 2).toLower();
 
-            if (string == "fullscreen") _fullScreen = true;
+            if (string == "fullscreen")
+            {
+                _fullScreen = true;
+            }
+            else if (string.startsWith("index="))
+            {
+                _urlIndex = WControllerApplication::extractParameter(argv[i]);
+            }
         }
         else _argument = string;
     }
@@ -524,11 +531,15 @@ ControllerCore::ControllerCore() : WController()
 
 void ControllerCore::createIndex()
 {
+    if (_urlIndex.isEmpty())
+    {
 #ifdef SK_NO_TORRENT
-    _index = new WBackendIndex(WControllerFile::fileUrl(_path + "/backend/indexLite.vbml"));
+        _index = new WBackendIndex(WControllerFile::fileUrl(_path + "/backend/indexLite.vbml"));
 #else
-    _index = new WBackendIndex(WControllerFile::fileUrl(_path + "/backend/index.vbml"));
+        _index = new WBackendIndex(WControllerFile::fileUrl(_path + "/backend/index.vbml"));
 #endif
+    }
+    else _index = new WBackendIndex(_urlIndex);
 
     connect(_index, SIGNAL(loaded()), this, SLOT(onIndexLoaded()));
 
@@ -560,6 +571,9 @@ void ControllerCore::onLoaded()
 void ControllerCore::onIndexLoaded()
 {
     disconnect(_index, SIGNAL(loaded()), this, SLOT(onIndexLoaded()));
+
+    // NOTE: The '--index' url does not support updates.
+    if (_urlIndex.isEmpty() == false) return;
 
 #if defined(SK_BACKEND_LOCAL) && defined(SK_DEPLOY) == false
     // NOTE: This makes sure that we have the latest local vbml loaded.
