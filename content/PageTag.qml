@@ -32,6 +32,8 @@ Item
     // NOTE: This is useful for web compliant VideoTag(s).
     property string pPrefix: "https://vbml.omega.gg/"
 
+    property int pTime: -1
+
     //---------------------------------------------------------------------------------------------
     // Settings
     //---------------------------------------------------------------------------------------------
@@ -79,6 +81,13 @@ Item
 
         /* QML_CONNECTION */ function onCurrentTimeChanged()
         {
+            var time = player.currentTime;
+
+            // NOTE: We don't need to update the tag on every player tick.
+            if (Math.abs(time - pTime) < 200) return;
+
+            pTime = time;
+
             pUpdateTag();
         }
     }
@@ -91,14 +100,12 @@ Item
     {
         if (currentTab.isValid == false)
         {
-            timer.stop();
-
             imageTag.clearPixmap();
 
             return;
         }
 
-        timer.restart();
+        core.generateTag(pGetVbml(), pPrefix);
     }
 
     function pApplyFragment(source, key, value)
@@ -151,15 +158,6 @@ Item
     //---------------------------------------------------------------------------------------------
     // Children
     //---------------------------------------------------------------------------------------------
-
-    Timer
-    {
-        id: timer
-
-        interval: 100
-
-        onTriggered: core.generateTag(pGetVbml(), pPrefix)
-    }
 
     ImageScale
     {
