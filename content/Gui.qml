@@ -140,10 +140,14 @@ Item
 
         /* QML_CONNECTION */ function onPlaybackUpdated(status)
         {
-            if      (status == Sk.Play)  player.play ();
-            else if (status == Sk.Pause) player.pause();
-            else                         player.stop ();
+            if      (status == Sk.Play)     player.play            ();
+            else if (status == Sk.Pause)    player.pause           ();
+            else if (status == Sk.Previous) player.setPreviousTrack();
+            else if (status == Sk.Next)     player.setNextTrack    ();
+            else                            player.stop            ();
         }
+
+        /* QML_CONNECTION */ function onPlaybackSeek(msec) { player.seek(msec) }
     }
 
 //#DESKTOP
@@ -196,10 +200,6 @@ Item
         }
         else
         {
-//#ANDROID
-            player.pause();
-//#END
-
             sk.screenDimEnabled   = true;
             sk.screenSaverEnabled = true;
         }
@@ -291,6 +291,18 @@ Item
         //              This could be related to the animation.
         window.maximized = false;
 //#END
+    }
+
+    // NOTE: The playback goes on in the background with its controls.
+    function pUpdatePlayback()
+    {
+        if (player.hasStarted == false) return;
+
+        // NOTE: We update the title as well, the track might have loaded since.
+        sk.showPlayback(st.getTabTitle(currentTab.title, currentTab.state, currentTab.source),
+                        currentTab.author, currentTab.cover);
+
+        sk.updatePlayback(player.isPlaying, player.currentTime, player.duration);
     }
 
     function pGetStep()
@@ -576,13 +588,23 @@ Item
 
         onClearCache: core.clearCache()
 
+        // NOTE: The playback controls take the time after a seek.
+        onStateLoadChanged: pUpdatePlayback()
+
+        onDurationChanged: pUpdatePlayback()
+
+        onIsPlayingChanged:
+        {
 //#DESKTOP
-        onIsPlayingChanged: if (isPlaying) pActivate()
+            if (isPlaying) pActivate();
+
 //#END
+            pUpdatePlayback();
+        }
 
         onHasStartedChanged:
         {
-            if (hasStarted) sk.showPlayback(currentTab.title, currentTab.author);
+            if (hasStarted) pUpdatePlayback();
             else            sk.hidePlayback();
         }
 
@@ -591,17 +613,10 @@ Item
         {
             pActivate();
 
-            if (hasStarted == false) return;
-
-            sk.showPlayback(currentTab.title, currentTab.author);
+            pUpdatePlayback();
         }
 //#ELSE
-        onSourceChanged:
-        {
-            if (hasStarted == false) return;
-
-            sk.showPlayback(currentTab.title, currentTab.author);
-        }
+        onSourceChanged: pUpdatePlayback()
 //#END
     }
 

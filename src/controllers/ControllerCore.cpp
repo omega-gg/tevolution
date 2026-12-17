@@ -225,6 +225,8 @@ ControllerCore::ControllerCore() : WController()
     qmlRegisterUncreatableType<WAbstractHook>("Sky", 1,0, "AbstractHook",
                                               "AbstractHook is abstract");
 
+    qmlRegisterUncreatableType<WLocalObject>("Sky", 1,0, "LocalObject", "LocalObject is abstract");
+
     qmlRegisterType<WPlaylist>("Sky", 1,0, "Playlist");
 
     qmlRegisterType<WTabsTrack>("Sky", 1,0, "TabsTrack");
