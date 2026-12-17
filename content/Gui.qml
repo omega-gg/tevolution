@@ -150,17 +150,18 @@ Item
         /* QML_CONNECTION */ function onPlaybackSeek(msec) { player.seek(msec) }
     }
 
-//#DESKTOP
     Connections
     {
         target: server
 
         /* QML_CONNECTION */ function onConnectedChanged()
         {
+//#DESKTOP
             if (server.isConnected) pActivate();
+//#END
+            pHidePlayback();
         }
     }
-//#END
 
     //---------------------------------------------------------------------------------------------
     // Functions
@@ -303,6 +304,19 @@ Item
                         currentTab.author, currentTab.cover);
 
         sk.updatePlayback(player.isPlaying, player.currentTime, player.duration);
+    }
+
+    function pHidePlayback()
+    {
+        if (player.hasStarted) return;
+
+        // NOTE: The playback stays while a device is connected, android forbids starting it
+        //       again from the background.
+        if (server.isConnected)
+        {
+            sk.updatePlayback(false, -1, -1);
+        }
+        else sk.hidePlayback();
     }
 
     function pGetStep()
@@ -605,7 +619,7 @@ Item
         onHasStartedChanged:
         {
             if (hasStarted) pUpdatePlayback();
-            else            sk.hidePlayback();
+            else            pHidePlayback  ();
         }
 
 //#DESKTOP
