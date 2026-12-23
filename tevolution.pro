@@ -193,6 +193,16 @@ win32-msvc*:LIBS += shell32.lib User32.lib
 unix:!ios:!android:LIBS += -L$$SK/lib $$ENGINE \
                            -L$$SK/lib -ltorrent-rasterbar
 
+# NOTE Qt6: These must be linked *before* libVLC, otherwise Qt Multimedia picks VLC's older ffmpeg
+#           instead of this one.
+ios:greaterThan(QT_MAJOR_VERSION, 5) {
+    LIBS += -framework libavcodec \
+            -framework libavformat \
+            -framework libavutil \
+            -framework libswresample \
+            -framework libswscale
+}
+
 contains(DEFINES, SK_VLC) {
     vlc4 {
         ios:LIBS += -framework VLCKit
@@ -305,19 +315,27 @@ ios {
     # NOTE iOS: We need to specify this in Info.plist.
     launch.files=$$_PRO_FILE_PWD_/dist/iOS/Launch.storyboard
 
+    greaterThan(QT_MAJOR_VERSION, 5) {
+        framework.files = $$SK/lib/libavcodec.framework \
+                          $$SK/lib/libavformat.framework \
+                          $$SK/lib/libavutil.framework \
+                          $$SK/lib/libswresample.framework \
+                          $$SK/lib/libswscale.framework
+    }
+
 contains(DEFINES, SK_VLC) {
     vlc4 {
-        framework.files = $$SK/lib/VLCKit.framework
+        framework.files += $$SK/lib/VLCKit.framework
     } else {
-        framework.files = $$SK/lib/MobileVLCKit.framework
+        framework.files += $$SK/lib/MobileVLCKit.framework
     }
 } else {
-    framework.files = $$SK/lib/sk-avformat.framework \
-                      $$SK/lib/sk-avcodec.framework \
-                      $$SK/lib/sk-avfilter.framework \
-                      $$SK/lib/sk-avutil.framework \
-                      $$SK/lib/sk-swscale.framework \
-                      $$SK/lib/sk-swresample.framework
+    framework.files += $$SK/lib/sk-avformat.framework \
+                       $$SK/lib/sk-avcodec.framework \
+                       $$SK/lib/sk-avfilter.framework \
+                       $$SK/lib/sk-avutil.framework \
+                       $$SK/lib/sk-swscale.framework \
+                       $$SK/lib/sk-swresample.framework
 }
 
     framework.path = Frameworks
