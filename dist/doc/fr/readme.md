@@ -1,4 +1,4 @@
-# [tévolution] 1.0.0-8
+# [tévolution] 2.0.0-0
 
 ### [english](../../Readme.html) / français
 
@@ -31,7 +31,7 @@ tévolution est développé en C++ avec [Sky kit] et le [framework Qt].
 
 L'interface est écrite [QML] et rendue avec OpenGL.
 
-Le lecteur vidéo est basé sur [VLC] et [libtorrent].
+Le lecteur vidéo est basé sur [FFmpeg] et [libtorrent].
 
 
 # Crédits
@@ -40,7 +40,7 @@ Code et Conception: [Benjamin Arnaud](https://bunjee.me/fr)
 
 Framework Qt: [Qt Project team](https://www.qt.io)
 
-Moteur Vidéo VLC: [VideoLAN organization](https://www.videolan.org)
+Moteur Vidéo FFmpeg: [FFmpeg team](https://ffmpeg.org)
 
 Librairie libtorrent: [Arvid Norberg](https://www.libtorrent.org)
 
@@ -102,7 +102,7 @@ Framework Qt: [https://fr.wikipedia.org/wiki/Qt][Framework Qt]
 
 QML: [https://en.wikipedia.org/wiki/QML][QML]
 
-VLC media player: [https://en.wikipedia.org/wiki/VLC\_media\_player][VLC]
+FFmpeg: [https://en.wikipedia.org/wiki/FFmpeg][FFmpeg]
 
 libtorrent: [https://en.wikipedia.org/wiki/libtorrent][libtorrent]
 
@@ -112,6 +112,6 @@ libtorrent: [https://en.wikipedia.org/wiki/libtorrent][libtorrent]
 
 [QML]: https://en.wikipedia.org/wiki/QML
 
-[VLC]: https://fr.wikipedia.org/wiki/VLC_media_player
+[FFmpeg]: https://fr.wikipedia.org/wiki/FFmpeg
 
 [libtorrent]: https://en.wikipedia.org/wiki/libtorrent
