@@ -13,6 +13,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
     <!-- NOTE: Qt WebView adds it and we don't use the location. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove"/>
+    <!-- NOTE: Qt Multimedia adds them and they filter out most TVs. -->
+    <uses-permission android:name="android.permission.CAMERA"       tools:node="remove"/>
+    <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove"/>
 
     <!-- %%INSERT_FEATURES -->
 
