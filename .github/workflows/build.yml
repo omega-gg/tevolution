@@ -1,0 +1,172 @@
+# NOTE: The jobs of .azure-pipelines.yml, on GitHub Actions, with the same steps. The packages of
+#       every build go to the 'build' release, with the build number in their name.
+
+name: build
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+
+#--------------------------------------------------------------------------------------------------
+# Release
+#--------------------------------------------------------------------------------------------------
+
+  release:
+    runs-on: ubuntu-latest
+    steps:
+    # NOTE: GitHub allows 1000 files per release, so we only keep the last 30 builds and the ones
+    #       that our scripts download, which are listed in KEEP.
+    - env:
+        KEEP: ""
+      run: |
+        gh release view build || gh release create build --prerelease --title build --notes ""
+
+        for name in $(gh release view build --json assets --jq ".assets[].name"); do
+
+            build=${name##*-}
+            build=${build%.zip}
+
+            case " $KEEP " in *" $build "*) continue;; esac
+
+            if [ $build -le $((GITHUB_RUN_NUMBER - 30)) ]; then
+
+                gh release delete-asset build $name --yes
+            fi
+        done
+
+#--------------------------------------------------------------------------------------------------
+# Windows
+#--------------------------------------------------------------------------------------------------
+
+  win32_qt5:
+    needs: release
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v5
+    - run: |
+        sh environment.sh qt5
+        sh build.sh win32 all
+        cd deploy
+        7z a ../tevolution-win32-qt5-$GITHUB_RUN_NUMBER.zip *
+        gh release upload build ../tevolution-win32-qt5-$GITHUB_RUN_NUMBER.zip --clobber
+
+  win64_qt6:
+    needs: release
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v5
+    - run: |
+        sh environment.sh qt6
+        sh build.sh win64 all
+        cd deploy
+        7z a ../tevolution-win64-qt6-$GITHUB_RUN_NUMBER.zip *
+        gh release upload build ../tevolution-win64-qt6-$GITHUB_RUN_NUMBER.zip --clobber
+
+#--------------------------------------------------------------------------------------------------
+# macOS
+#--------------------------------------------------------------------------------------------------
+
+  macOS_qt6:
+    needs: release
+    runs-on: macos-15-intel
+    steps:
+    - uses: actions/checkout@v5
+    - run: |
+        sh environment.sh qt6
+        sh build.sh macOS all
+        cd deploy
+        zip -rqy ../tevolution-macOS-qt6-$GITHUB_RUN_NUMBER.zip *
+        gh release upload build ../tevolution-macOS-qt6-$GITHUB_RUN_NUMBER.zip --clobber
+
+#--------------------------------------------------------------------------------------------------
+# iOS
+#--------------------------------------------------------------------------------------------------
+
+  iOS_qt6:
+    needs: release
+    # NOTE: macOS Big sur is required for iOS.
+    runs-on: macos-15-intel
+    steps:
+    - uses: actions/checkout@v5
+    - run: |
+        sh environment.sh qt6
+        sh build.sh iOS all
+        cd deploy
+        zip -rqy ../tevolution-iOS-qt6-$GITHUB_RUN_NUMBER.zip *
+        gh release upload build ../tevolution-iOS-qt6-$GITHUB_RUN_NUMBER.zip --clobber
+
+#--------------------------------------------------------------------------------------------------
+# Linux
+#--------------------------------------------------------------------------------------------------
+# NOTE: awscli requires 'DEBIAN_FRONTEND=noninteractive' to avoid getting prompted.
+
+  linux32_qt5:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v5
+    # NOTE: i386 DNS resolution fails under the default seccomp profile.
+    - run: |
+        docker run -d --name ubuntu --security-opt seccomp=unconfined -v $PWD:/tevolution i386/ubuntu:20.04 tail -f /dev/null
+        docker exec -t ubuntu bash -c "set -e;
+                                       cd /tevolution;
+                                       export DEBIAN_FRONTEND=noninteractive;
+                                       apt-get update;
+                                       apt-get -y install sudo curl zip git awscli;
+                                       sh environment.sh qt5;
+                                       sh build.sh linux all;
+                                       cd deploy;
+                                       zip -rqy ../tevolution-linux32-qt5-$GITHUB_RUN_NUMBER.zip *"
+        gh release upload build tevolution-linux32-qt5-$GITHUB_RUN_NUMBER.zip --clobber
+
+  linux64_qt6:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v5
+    # NOTE: We need an older version to package the application.
+    # NOTE Qt6: Ubuntu 22.04 is required for glibc.
+    # NOTE FFmpeg: libva comes from the system, the linker needs it.
+    - run: |
+        docker run -d --name ubuntu -v $PWD:/tevolution amd64/ubuntu:22.04 tail -f /dev/null
+        docker exec -t ubuntu bash -c "set -e;
+                                       cd /tevolution;
+                                       export DEBIAN_FRONTEND=noninteractive;
+                                       apt-get update;
+                                       apt-get -y install sudo curl zip git awscli libva2 libva-drm2;
+                                       sh environment.sh qt6;
+                                       sh build.sh linux all;
+                                       cd deploy;
+                                       zip -rqy ../tevolution-linux64-qt6-$GITHUB_RUN_NUMBER.zip *"
+        gh release upload build tevolution-linux64-qt6-$GITHUB_RUN_NUMBER.zip --clobber
+
+#--------------------------------------------------------------------------------------------------
+# Android
+#--------------------------------------------------------------------------------------------------
+
+  android_qt6:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v5
+    - run: |
+        sh environment.sh qt6
+        sh environment.sh storageLight
+        sh build.sh android all
+        cd deploy
+        zip -rqy ../tevolution-android-qt6-$GITHUB_RUN_NUMBER.zip *
+        gh release upload build ../tevolution-android-qt6-$GITHUB_RUN_NUMBER.zip --clobber
